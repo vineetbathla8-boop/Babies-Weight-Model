@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Baby Weight Prediction</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --sky:      #eaf4fb;
+            --lilac:    #f4eefb;
+            --blush:    #ffeaf1;
+            --butter:   #ffd66b;
+            --pink:     #f58fb4;
+            --blue:     #5aa9e6;
+            --wood:     #d9b08c;
+            --ink:      #33404f;
+            --dusk:     #7e8da0;
+            --line:     #e3ecf4;
+            --field:    #f7fafd;
+
+            --radius:   28px;
+            --shadow:   0 24px 60px rgba(84, 128, 173, 0.16);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 48px 20px 64px;
+            font-family: "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
+            color: var(--ink);
+            background:
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Ccircle cx='12' cy='14' r='3' fill='%23ffffff' opacity='.85'/%3E%3Ccircle cx='48' cy='30' r='2.4' fill='%23ffd66b' opacity='.55'/%3E%3Ccircle cx='26' cy='52' r='2.6' fill='%23f58fb4' opacity='.5'/%3E%3Ccircle cx='60' cy='60' r='2.2' fill='%235aa9e6' opacity='.35'/%3E%3C/svg%3E"),
+                linear-gradient(170deg, var(--sky) 0%, var(--lilac) 48%, var(--blush) 100%);
+            background-attachment: fixed;
+        }
+
+        /* --- drifting clouds behind everything --- */
+        .cloud {
+            position: fixed;
+            z-index: -1;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 90'%3E%3Cg fill='%23ffffff'%3E%3Cellipse cx='62' cy='58' rx='40' ry='28'/%3E%3Cellipse cx='106' cy='44' rx='44' ry='34'/%3E%3Cellipse cx='148' cy='60' rx='34' ry='24'/%3E%3Crect x='30' y='54' width='142' height='30' rx='15'/%3E%3C/g%3E%3C/svg%3E") no-repeat center / contain;
+            opacity: .75;
+            animation: drift 46s linear infinite;
+        }
+        .cloud--a { width: 240px; height: 110px; top: 8%;  left: -260px; }
+        .cloud--b { width: 160px; height: 74px;  top: 46%; left: -180px; animation-duration: 62s; animation-delay: -18s; opacity: .5; }
+        .cloud--c { width: 300px; height: 135px; top: 76%; left: -320px; animation-duration: 78s; animation-delay: -40s; opacity: .6; }
+
+        @keyframes drift { to { transform: translateX(calc(100vw + 340px)); } }
+
+        /* --- the crib mobile hanging above the card --- */
+        .crib-mobile {
+            width: 260px;
+            margin: 0 auto -18px;
+            position: relative;
+            z-index: 2;
+        }
+        .crib-mobile__arm {
+            height: 9px;
+            border-radius: 999px;
+            background: linear-gradient(180deg, #e6c4a4, var(--wood));
+            box-shadow: 0 3px 0 rgba(0,0,0,.06);
+        }
+        .charms {
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-start;
+        }
+        .charm {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transform-origin: 50% 0;
+            animation: sway 3.6s ease-in-out infinite alternate;
+        }
+        .charm::before {
+            content: "";
+            width: 2px;
+            height: var(--string, 42px);
+            background: #cbd8e5;
+        }
+        .charm svg { width: 34px; height: 34px; display: block; }
+        .charm--cloud { --string: 34px; color: #ffffff;      filter: drop-shadow(0 2px 3px rgba(84,128,173,.25)); }
+        .charm--star  { --string: 58px; color: var(--butter); animation-delay: -1.2s; }
+        .charm--moon  { --string: 40px; color: var(--pink);   animation-delay: -2.4s; }
+
+        @keyframes sway {
+            from { transform: rotate(-5deg); }
+            to   { transform: rotate(5deg); }
+        }
+
+        /* --- card --- */
+        .card {
+            max-width: 660px;
+            margin: 0 auto;
+            padding: 44px 40px 40px;
+            background: #fff;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        .card__head { text-align: center; margin-bottom: 32px; }
+
+        h1 {
+            font-family: "Baloo 2", "Nunito", sans-serif;
+            font-size: clamp(28px, 6vw, 38px);
+            font-weight: 700;
+            line-height: 1.1;
+            margin: 0 0 8px;
+        }
+        h1 span { color: var(--blue); }
+
+        h2 {
+        text-align: center;
+        }
+
+        .card__sub {
+            margin: 0;
+            font-size: 15px;
+            color: var(--dusk);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px 22px;
+        }
+
+        .field { display: flex; flex-direction: column; }
+
+        label {
+            font-weight: 700;
+            font-size: 14px;
+            letter-spacing: .01em;
+            margin-bottom: 6px;
+        }
+        label small {
+            display: block;
+            font-weight: 400;
+            font-size: 12px;
+            color: var(--dusk);
+            margin-top: 2px;
+        }
+
+        input, select {
+            font: inherit;
+            font-size: 16px;
+            color: var(--ink);
+            padding: 13px 15px;
+            background: var(--field);
+            border: 2px solid var(--line);
+            border-radius: 14px;
+            transition: border-color .18s, background .18s, box-shadow .18s;
+        }
+        input:hover, select:hover { border-color: #cfe0ee; }
+        input:focus, select:focus {
+            outline: none;
+            background: #fff;
+            border-color: var(--blue);
+            box-shadow: 0 0 0 4px rgba(90, 169, 230, .18);
+        }
+        select { appearance: none; cursor: pointer;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237e8da0' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            background-size: 18px;
+            padding-right: 42px;
+        }
+
+        button {
+            grid-column: 1 / -1;
+            margin-top: 8px;
+            padding: 16px;
+            font-family: "Baloo 2", "Nunito", sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+            color: #fff;
+            letter-spacing: .02em;
+            background: linear-gradient(120deg, var(--blue), var(--pink));
+            border: none;
+            border-radius: 999px;
+            cursor: pointer;
+            box-shadow: 0 10px 22px rgba(90, 169, 230, .32);
+            transition: transform .16s, box-shadow .16s, filter .16s;
+        }
+        button:hover  { filter: brightness(1.05); transform: translateY(-2px); box-shadow: 0 14px 28px rgba(245, 143, 180, .34); }
+        button:active { transform: translateY(0); box-shadow: 0 6px 14px rgba(90, 169, 230, .3); }
+        button:focus-visible { outline: 3px solid var(--butter); outline-offset: 3px; }
+
+        .footnote {
+            max-width: 660px;
+            margin: 18px auto 0;
+            text-align: center;
+            font-size: 13px;
+            color: var(--dusk);
+        }
+
+        @media (max-width: 560px) {
+            body { padding: 32px 14px 48px; }
+            .card { padding: 34px 22px 30px; border-radius: 24px; }
+            .grid { grid-template-columns: 1fr; gap: 16px; }
+            .crib-mobile { width: 210px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .cloud, .charm { animation: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="cloud cloud--a"></div>
+    <div class="cloud cloud--b"></div>
+    <div class="cloud cloud--c"></div>
+
+    <div class="crib-mobile" aria-hidden="true">
+        <div class="crib-mobile__arm"></div>
+        <div class="charms">
+            <div class="charm charm--cloud">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.5 19h10.2a3.8 3.8 0 0 0 .6-7.55A5.8 5.8 0 0 0 6.4 9.6 4.7 4.7 0 0 0 6.5 19z"/></svg>
+            </div>
+            <div class="charm charm--star">
+                <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12,2 15.1,8.3 22,9.3 17,14.2 18.2,21 12,17.8 5.8,21 7,14.2 2,9.3 8.9,8.3"/></svg>
+            </div>
+            <div class="charm charm--moon">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card__head">
+            <h1>Baby Weight <span>Prediction</span></h1>
+            <p class="card__sub">Fill in the six details below and the model will estimate birth weight.</p>
+        </div>
+
+        <form method="POST" action="/prediction" class="grid">
+
+            <div class="field">
+                <label for="gestation">Gestation <small>Length of pregnancy, in days</small></label>
+                <input id="gestation" name="gestation" type="number" min="140" max="360" step="1" placeholder="e.g. 284" inputmode="numeric" required>
+            </div>
+
+            <div class="field">
+                <label for="parity">Parity <small>0 if this is the first born</small></label>
+                <input id="parity" name="parity" type="number" min="0" max="1" step="1" placeholder="0 or 1" inputmode="numeric" required>
+            </div>
+
+            <div class="field">
+                <label for="age">Age <small>Mother's age, in years</small></label>
+                <input id="age" name="age" type="number" min="14" max="55" step="1" placeholder="e.g. 27" inputmode="numeric" required>
+            </div>
+
+            <div class="field">
+                <label for="height">Height <small>Mother's height, in inches</small></label>
+                <input id="height" name="height" type="number" min="48" max="80" step="1" placeholder="e.g. 62" inputmode="numeric" required>
+            </div>
+
+            <div class="field">
+                <label for="weight">Weight <small>Pre-pregnancy weight, in pounds</small></label>
+                <input id="weight" name="weight" type="number" min="70" max="300" step="1" placeholder="e.g. 128" inputmode="numeric" required>
+            </div>
+
+            <div class="field">
+                <label for="smoke">Smoke <small>Does the mother smoke?</small></label>
+                <select id="smoke" name="smoke" required>
+                    <option value="" disabled selected>Select an option</option>
+                    <option value="0">No &mdash; 0</option>
+                    <option value="1">Yes &mdash; 1</option>
+                </select>
+            </div>
+
+            
+            <button name="Submit" type="submit">Predict weight</button>
+        </form>
+    </div>
+    <h2>Predicted Weight {{prediction}}</h2>
+
+    <p class="footnote">Estimates come from a statistical model, not a medical assessment.</p>
+
+</body>
+</html>
